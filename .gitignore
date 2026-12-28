@@ -1,0 +1,9 @@
+/data/*
+!/data/.gitkeep
+*.zip
+*.asv
+*.log
+/results/demo/
+/results/full/predictions.csv
+/results/full/examples.png
+/results/full/checkpoint.mat
