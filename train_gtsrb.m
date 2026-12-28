@@ -1,7 +1,7 @@
 function [net,history] = train_gtsrb(mode,epochs)
-% train_gtsrb('demo',3)  -> küçük eğitim örneği, yine 43 sınıf.
-% train_gtsrb('full',12) -> tüm eğitim serileriyle deney.
-% Test görüntüleri ve etiketleri bu dosyada kullanılmaz.
+% train_gtsrb('demo',3)  -> train on a small subset of all 43 classes.
+% train_gtsrb('full',12) -> use all training and validation tracks.
+% The test images and labels stay separate throughout training.
 if nargin<1, mode='demo'; end
 mode = validatestring(mode,{'demo','full'});
 if nargin<2
@@ -23,7 +23,7 @@ bestLoss=Inf;
 bestEpoch=0;
 history=table((1:epochs)',zeros(epochs,1),zeros(epochs,1),zeros(epochs,1),zeros(epochs,1), ...
     'VariableNames',{'Epoch','TrainLoss','TrainAccuracy','ValLoss','ValAccuracy'});
-fprintf('%s: eğitim %d, doğrulama %d, ortak seri %d\n',mode,numel(trainIdx),numel(valIdx), ...
+fprintf('%s: training images %d, validation images %d, shared tracks %d\n',mode,numel(trainIdx),numel(valIdx), ...
     numel(intersect(track(trainIdx),track(valIdx))));
 for epoch=1:epochs
     ticEpoch=tic;
@@ -32,14 +32,14 @@ for epoch=1:epochs
     correct=0;
     for start=1:batchSize:numel(order)
         ids=order(start:min(start+batchSize-1,numel(order)));
-        % 1. Görüntüler ve doğru sınıflar
+        % 1. Load the images and their labels.
         batch=cnn.normalize(X(:,:,:,ids));
         labels=y(ids);
-        % 2. İleri yayılım ve hata
+        % 2. Compute class scores and loss.
         [scores,cache]=cnn.forward(net,batch);
         [loss,P,dScores]=cnn.loss(scores,labels);
-        assert(isfinite(loss),'Kayıp sonlu değil. Öğrenme hızını kontrol et.');
-        % 3. Geri yayılım ve ağırlık güncellemesi
+        assert(isfinite(loss),'Nonfinite loss. Check the learning rate.');
+        % 3. Backpropagate the gradients and update the weights.
         grad=cnn.backward(net,cache,dScores);
         [net,state]=cnn.adam(net,grad,state,lr);
         [~,guess]=max(P,[],1);
@@ -59,7 +59,7 @@ for epoch=1:epochs
     end
     fprintf('Epoch %d/%d | loss %.4f | train %.2f%% | val %.2f%% | %.1f s\n', ...
         epoch,epochs,history.TrainLoss(epoch),100*history.TrainAccuracy(epoch),100*val.accuracy,toc(ticEpoch));
-    % Ara kayıt, eğitimi yarıda kesersen tamamlanan son turun en iyi ağını korur.
+    % Save the best model so far after each completed epoch.
     runInfo=struct('mode',mode,'seed',seed,'batchSize',batchSize,'lr',lr, ...
         'bestEpoch',bestEpoch,'trainCount',numel(trainIdx),'valCount',numel(valIdx));
     checkpoint=fullfile(out,'checkpoint.mat');
@@ -68,5 +68,5 @@ for epoch=1:epochs
 end
 net=bestNet;
 movefile(checkpoint,fullfile(out,'model.mat'),'f');
-fprintf('En düşük doğrulama kaybı: tur %d. Ağırlıklar results/%s/model.mat içinde.\n',bestEpoch,mode);
+fprintf('Lowest validation loss at epoch %d. Saved weights to results/%s/model.mat.\n',bestEpoch,mode);
 end

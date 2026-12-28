@@ -1,6 +1,6 @@
 function [X,y,paths] = prepare_data(split,root)
-% Train ve Test bağımsız hazırlanır. Aynı dosya ikinci seferde önbellekten gelir.
-% Kullanım: [X,y,paths] = prepare_data('Train');
+% Prepare each split separately. Reuse its cached images on later runs.
+% Usage: [X,y,paths] = prepare_data('Train');
 if nargin<2, root = fileparts(mfilename('fullpath')); end
 split = validatestring(split,{'Train','Test'});
 dataDir = fullfile(root,'data');
@@ -12,20 +12,20 @@ if isfile(cacheFile)
     return
 end
 
-% GTSRB.zip içindeki Train.csv ve Test.csv gerçek görüntü yollarını veriyor.
-% Önceden açılmış veri de doğrudan kullanılabilir.
+% Train.csv and Test.csv contain paths relative to the root of the archive.
+% Use an extracted dataset directly if its CSV files are in data/.
 folder = dataDir;
 if ~isfile(fullfile(folder,[split '.csv']))
     archive = fullfile(dataDir,'GTSRB.zip');
-    assert(isfile(archive),'GTSRB.zip veya açılmış GTSRB dosyaları data klasöründe olmalı.');
+    assert(isfile(archive),'Place GTSRB.zip or the extracted GTSRB files in data/.');
     folder = fullfile(dataDir,'raw');
     ready = fullfile(folder,'gtsrb_complete.txt');
     if ~isfile(ready)
-        fprintf('GTSRB arşivi data/raw içine açılıyor. Bu adım bir kez çalışır.\n');
+        fprintf('Extracting GTSRB into data/raw. This runs once.\n');
         if ~isfolder(folder), mkdir(folder); end
         unzip(archive,folder);
         f = fopen(ready,'w');
-        assert(f>=0,'Veri açma işlemi işaretlenemedi.');
+        assert(f>=0,'Could not write the extraction marker.');
         fprintf(f,'GTSRB');
         fclose(f);
     end
@@ -50,5 +50,5 @@ function checkData(X,y,paths,split)
 N = 39209;
 if strcmp(split,'Test'), N=12630; end
 assert(isequal(size(X),[32 32 3 N]) && isa(X,'uint8') && isequal(size(y),[1 N]) ...
-    && isequal(unique(y),1:43) && numel(unique(paths))==N,'GTSRB boyutları veya etiketleri geçersiz.');
+    && isequal(unique(y),1:43) && numel(unique(paths))==N,'Invalid GTSRB dimensions or labels.');
 end

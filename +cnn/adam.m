@@ -1,5 +1,5 @@
 function [net,state] = adam(net,g,state,lr)
-% Her parametre için geçmiş gradyanların ve karelerinin üstel ortalamaları.
+% Track exponential moving averages of each gradient and its square.
 if isempty(state)
     state.step = 0;
     state.m = struct();

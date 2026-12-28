@@ -1,5 +1,5 @@
 function test_cnn()
-% Hızlı, veri setinden bağımsız kontroller. Kendi bilgisayarında test_cnn yaz.
+% Run test_cnn to check the layers and gradients without the dataset.
 old = rng;
 restore = onCleanup(@()rng(old)); %#ok<NASGU>
 rng(494,'twister');
@@ -15,8 +15,8 @@ assert(p==7 && isequal(cnn.MaxPool2D.backward(3,m),[3,0;0,0]))
 [L,P,dS] = cnn.loss([8000 -8000;-8000 8000],[2 1]);
 assert(isfinite(L) && L==16000 && all(sum(P,1)==1) && all(sum(dS,1)==0))
 
-% Merkezî sonlu fark: f(x+h) ile f(x-h) değerlerinden türevi yaklaşık bul.
-% Kodu yazarken bir indis hatasını, türevi ezberlemeden yakalayabilirsin.
+% Estimate the directional derivative with a central difference at x+h and x-h.
+% Compare with the analytic gradient to catch indexing mistakes.
 for stride = [1 2]
     U = randn(5,6,3,2); W = randn(3,3,3,4); b = randn(4,1);
     [Y,patch] = cnn.Conv2D.forward(U,W,b,1,stride);
@@ -35,7 +35,7 @@ S = randn(43,4);
 [~,~,g] = cnn.loss(S,[1,2,42,43]);
 check(@(s)cnn.loss(s,[1,2,42,43]),S,g,'softmax loss')
 
-% İlk katmandan çıkışa kadar tüm zinciri double hassasiyetle denetle.
+% Check the entire network in double precision.
 net = structfun(@double,cnn.initialize([3 5]),'UniformOutput',false);
 imgs = randn(32,32,3,2);
 labels = [2 43];
@@ -47,7 +47,7 @@ for j=1:numel(fields)
     name=fields{j};
     check(@(v)netLoss(net,name,v,imgs,labels),net.(name),grad.(name),name)
 end
-fprintf('OK: katmanlar, gradyanlar ve uçtan uca zincir kuralı doğrulandı.\n')
+fprintf('OK: Layer, gradient and end-to-end chain rule checks passed.\n')
 end
 
 function L = netLoss(net,field,value,images,labels)
@@ -62,6 +62,6 @@ direction = direction/norm(direction(:));
 numeric = (fun(v+step*direction)-fun(v-step*direction))/(2*step);
 analytic = sum(grad(:).*direction(:));
 delta = abs(numeric-analytic)/max([1,abs(numeric),abs(analytic)]);
-fprintf('%-15s  sayısal=%10.6f  analitik=%10.6f  fark=%.2e\n',name,numeric,analytic,delta)
-assert(delta<1e-6,'Türev kontrolü geçemedi: %s',name)
+fprintf('%-15s  numerical=%10.6f  analytic=%10.6f  difference=%.2e\n',name,numeric,analytic,delta)
+assert(delta<1e-6,'Gradient check failed: %s',name)
 end

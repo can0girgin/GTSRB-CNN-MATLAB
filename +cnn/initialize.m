@@ -1,5 +1,5 @@
 function net = initialize(filters)
-% Ağırlıklar He başlangıcıyla küçüktür. Bias değerleri sıfırdan başlar.
+% Use He initialization for weights and set all biases to zero.
 if nargin==0, filters = [16 32]; end
 f1 = filters(1);
 f2 = filters(2);

@@ -1,6 +1,6 @@
 function result = evaluate_gtsrb(mode)
-% Örnek: result = evaluate_gtsrb('full');
-% Model seçimi bittikten sonra ayrı Test.csv üzerindeki sonucu raporla.
+% Example: result = evaluate_gtsrb('full');
+% Evaluate the selected model on the held-out Test.csv split.
 if nargin<1, mode='full'; end
 mode = validatestring(mode,{'demo','full'});
 root=fileparts(mfilename('fullpath'));
@@ -9,9 +9,9 @@ S=load(fullfile(out,'model.mat'),'bestNet','runInfo','bestVal');
 [X,y,paths]=prepare_data('Test',root);
 result=cnn.evaluate(S.bestNet,X,y,1:numel(y));
 names=cnn.names();
-assert(numel(names)==43 && sum(result.C,'all')==12630,'Test sayısı veya sınıf sayısı geçersiz.');
-fprintf('%s | en iyi tur: %d | doğrulama: %.2f%%\n',mode,S.runInfo.bestEpoch,100*S.bestVal.accuracy);
-fprintf('Test: %d / %d doğru | accuracy %.2f%% | macro-F1 %.4f\n', ...
+assert(numel(names)==43 && sum(result.C,'all')==12630,'Unexpected test set size or class count.');
+fprintf('%s | best epoch: %d | validation accuracy: %.2f%%\n',mode,S.runInfo.bestEpoch,100*S.bestVal.accuracy);
+fprintf('Test: %d / %d correct | accuracy %.2f%% | macro-F1 %.4f\n', ...
     sum(diag(result.C)),numel(y),100*result.accuracy,result.macroF1);
 actual=y(:)-1;
 predicted=result.pred(:)-1;
@@ -27,7 +27,7 @@ report=table(string(mode),S.runInfo.trainCount,S.runInfo.valCount,S.runInfo.best
     'VariableNames',{'Mode','TrainN','ValN','BestEpoch','ValAccuracy','TestN','Correct','TestAccuracy','MacroF1','TestLoss'});
 writetable(report,fullfile(out,'metrics.csv'));
 
-% Görselleri ekran gerektirmeden kaydet. Satırlar gerçek, sütunlar tahmin.
+% Export plots off screen. Rows are true classes and columns are predictions.
 history=readtable(fullfile(out,'history.csv'));
 fig=figure('Visible','off','Color','w','Position',[100 100 1020 420]);
 cleanup = onCleanup(@()close(fig)); %#ok<NASGU>
@@ -46,7 +46,7 @@ xticks(1:2:43); xticklabels(0:2:42); yticks(1:2:43); yticklabels(0:2:42)
 xlabel('Predicted ClassId'); ylabel('True ClassId'); title('Test set: fraction within each true class');
 exportgraphics(fig,fullfile(out,'confusion.png'),'Resolution',140);
 
-% Her iki gruptan ilk dört örneği al. Zor örnekler de sunumda görülsün.
+% Show up to four correct predictions and four mistakes in test order.
 clf(fig)
 set(fig,'Position',[100 100 1050 510])
 for kind=1:2

@@ -1,8 +1,8 @@
 function out = resizeRGB(img,side)
-% Çift doğrusal enterpolasyon. Her çıkış pikseli komşu dört pikselden gelir.
-% Toolbox gerektirmez. Görüntünün tamamını kullanır.
+% Bilinear interpolation uses four neighboring pixels for each output pixel.
+% Resize the entire image using base MATLAB.
 if size(img,3)==1, img=repmat(img,1,1,3); end
-assert(isa(img,'uint8') && size(img,3)==3,'8 bit RGB veya gri bir görüntü bekleniyor.');
+assert(isa(img,'uint8') && size(img,3)==3,'Expected an 8-bit RGB or grayscale image.');
 [h,w,~] = size(img);
 rows = min(h,max(1,((1:side)-0.5)*h/side+0.5)).';
 cols = min(w,max(1,((1:side)-0.5)*w/side+0.5));

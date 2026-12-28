@@ -4,7 +4,7 @@ classdef ReLU
             A = max(0,Z);
         end
         function dZ = backward(dA,Z)
-            % Negatiflerde türev 0. Tam sıfırda da 0 seçiyoruz.
+            % Use a derivative of zero for negative inputs and at zero.
             dZ = dA .* (Z>0);
         end
     end

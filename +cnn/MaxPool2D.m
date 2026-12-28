@@ -1,9 +1,9 @@
 classdef MaxPool2D
-    % Örtüşmeyen 2x2 pencereler, stride 2. Eşitlikte ilk maksimum seçilir.
+    % Use nonoverlapping 2x2 windows with stride 2. The first maximum wins ties.
     methods (Static)
         function [Y,cache] = forward(X)
             [h,w,c,n] = size(X);
-            assert(mod(h,2)==0 && mod(w,2)==0,'MaxPool için çift kenar uzunluğu gerekiyor.');
+            assert(mod(h,2)==0 && mod(w,2)==0,'Max pooling requires even height and width.');
             blocks = reshape(X,2,h/2,2,w/2,c,n);
             blocks = reshape(permute(blocks,[1 3 2 4 5 6]),4,[]);
             [v,who] = max(blocks,[],1);

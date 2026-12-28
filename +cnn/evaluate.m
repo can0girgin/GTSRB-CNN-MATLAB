@@ -1,5 +1,5 @@
 function result = evaluate(net,X,y,ids)
-% Her satır gerçek, her sütun tahmin edilen sınıftır.
+% Rows are true classes and columns are predicted classes.
 ids = ids(:).';
 pred = zeros(1,numel(ids));
 confidence = zeros(1,numel(ids));

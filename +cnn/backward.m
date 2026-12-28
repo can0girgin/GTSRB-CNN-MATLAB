@@ -1,5 +1,5 @@
 function g = backward(net,r,dScores)
-% Zincir kuralı: önce son katman, ardından ikinci ve birinci filtre grubu.
+% Apply the chain rule from the classifier through the second and first convolution blocks.
 g.W = dScores * r.flat.';
 g.b = sum(dScores,2);
 dFlat = net.W.' * dScores;
