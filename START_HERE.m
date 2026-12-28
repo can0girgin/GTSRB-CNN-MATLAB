@@ -12,3 +12,8 @@ end
 %% Each row in the training history represents one epoch.
 disp(readtable(fullfile('results','full','history.csv')))
 disp(readtable(fullfile('results','full','metrics.csv')))
+
+%% Open each lesson in the MATLAB editor and press Ctrl+Enter to run one section at a time.
+% lesson_1.m   Slide a filter over a small matrix by hand.
+% lesson_2.m   Follow a stop sign through the network.
+% lesson_3.m   Watch the weights change as the network learns eight images.

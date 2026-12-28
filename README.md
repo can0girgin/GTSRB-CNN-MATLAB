@@ -56,6 +56,16 @@ result = evaluate_gtsrb('full');  % Refresh the test metrics and plots
 
 Use the same mode for training and evaluation. The demo writes to `results/demo/`. The full run writes to `results/full/`. After retraining, run evaluation again to update the report for the new weights.
 
+## Hands-on lessons
+
+This branch includes the complete project and three MATLAB exercises. Open each file in the editor and press **Ctrl+Enter** to run one section at a time. Check the Workspace before continuing.
+
+| Lesson | What to try | Data |
+|---|---|---|
+| [1. Slide a filter by hand](lesson_1.m) | The first output is 20. Predict how it changes if you replace K(1,1) with 2. Restore the original value before running the assertions. | None |
+| [2. Trace a stop sign](lesson_2.m) | Add the three color-channel contributions and the bias. Compare your answer with the first layer at the same location. Change the filter index to inspect a different feature map. | GTSRB test images |
+| [3. Train on eight images](lesson_3.m) | Watch the loss and the first filter over 20 updates. The network can memorize eight images, so measure generalization on separate images. The saved model stays intact. | GTSRB training images |
+
 ## How the network works
 
 | Operation | Output per image | Implementation |
